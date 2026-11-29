@@ -155,7 +155,7 @@ export const ITEMS = [
   I('helmet-g6', 'helmet', 'Golden Lotus Helm', 35, { metal: 'gold', liner: '#e8dfcc', emblem: 'lotus', cheeks: true, browPlate: true }),
   I('helmet-x1', 'helmet', 'Morning Star Helm', 35, { metal: 'pewter', liner: '#3b6aa0', crest: '#3b6aa0', emblem: 'star', cheeks: true }),
 
-  // SWORD OF THE SPIRIT (blunt, symbolic props)
+  // SWORD OF THE SPIRIT (pointed blades with honed edges; the Scroll of the Word is a scroll)
   I('sword-v1', 'sword', 'Cedar Stage Sword', 0, { blade: '#e0c79a', grip: '#b98a56', guard: 'curve', guardC: '#b98a56', pommel: 'wood' }),
   I('sword-v2', 'sword', 'Olive Bronze Sword', 0, { blade: 'bronze', grip: '#8f9c6c', guard: 'bar', guardC: 'bronze', emblem: 'olive' }),
   I('sword-g1', 'sword', 'Rose Petal Sword', 0, { blade: '#ead7b6', grip: '#cf9494', guard: 'petal', guardC: 'bronze' }),

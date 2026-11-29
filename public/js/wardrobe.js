@@ -706,6 +706,53 @@ function buildShield(L) {
 }
 
 // ---------------------------------------------------------------- SWORD
+// Blade cross-section (per station along the length): edge(-hw,0) → shoulder(-f,t) → ridge(0,t*1.3)
+// → shoulder(f,t) → edge(hw,0), mirrored on the back. Strips between stations; the ridge band uses
+// material 0 (textured), the edge bevels material 1 (polished). Ends in a point.
+function sharpBladeGeometry({ y0, len, w, wide }) {
+  const N = 28;
+  const tipStart = wide ? 0.8 : 0.74; // fraction of the length where the point begins
+  const st = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, y = y0 + u * len;
+    let hw;
+    if (u < tipStart) hw = w * (1 - 0.14 * (u / tipStart));
+    else { const k = (u - tipStart) / (1 - tipStart); hw = w * 0.86 * Math.pow(1 - k, 0.82); }
+    const t = 0.0085 * (1 - 0.45 * u) * (hw / w + 0.15);
+    st.push({ y, hw, f: hw * 0.52, t: Math.max(t, 0.0006) });
+  }
+  const pos = [], uvs = [], idxBand = [], idxEdge = [];
+  const halfU = w * 0.52;
+  const pt = (x, y, z) => { pos.push(x, y, z); uvs.push(Math.min(1, Math.max(0, x / (2 * halfU) + 0.5)), (y - y0) / len); return pos.length / 3 - 1; };
+  // profile points (x, zSign*z) for each station: 0 edgeL, 1 shoulderL, 2 ridge, 3 shoulderR, 4 edgeR
+  const prof = (s0, side) => [[-s0.hw, 0.0004], [-s0.f, s0.t], [0, s0.t * 1.3], [s0.f, s0.t], [s0.hw, 0.0004]].map(([x, z]) => [x, z * side]);
+  for (const side of [1, -1]) {
+    for (let seg = 0; seg < 4; seg++) {
+      const band = seg === 1 || seg === 2;
+      const target = band ? idxBand : idxEdge;
+      // own vertices per strip so the creases stay crisp
+      const ids = st.map((s0) => { const p = prof(s0, side); return [pt(p[seg][0], s0.y, p[seg][1]), pt(p[seg + 1][0], s0.y, p[seg + 1][1])]; });
+      for (let i = 0; i < N; i++) {
+        const [a0, a1] = ids[i], [b0, b1] = ids[i + 1];
+        if (side > 0) target.push(a0, a1, b1, a0, b1, b0); else target.push(a0, b1, a1, a0, b0, b1);
+      }
+    }
+  }
+  // close the base (hidden inside the guard)
+  const s0 = st[0];
+  const c = pt(0, s0.y, 0);
+  const ring = [...prof(s0, 1), ...prof(s0, -1).reverse()].map(([x, z]) => pt(x, s0.y, z));
+  for (let i = 0; i < ring.length; i++) idxBand.push(c, ring[(i + 1) % ring.length], ring[i]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex([...idxBand, ...idxEdge]);
+  geo.addGroup(0, idxBand.length, 0);
+  geo.addGroup(idxBand.length, idxEdge.length, 1);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function makeSword(L) {
   const g = new THREE.Group();
   const bladeLen = 0.44, w = L.wide ? 0.05 : 0.04, y0 = 0.07;
@@ -722,24 +769,18 @@ export function makeSword(L) {
       for (const s of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.016, 12, 10), wood(L.grip), V(s * 0.068, yy, 0)));
     }
   } else {
-    const s = new THREE.Shape();
-    const tipW = L.wide ? w * 1.2 : w;
-    s.moveTo(-w * 0.9, y0); s.lineTo(w * 0.9, y0);
-    s.lineTo(tipW, y0 + bladeLen - tipW);
-    s.absarc(0, y0 + bladeLen - tipW, tipW, 0, Math.PI, false);
-    s.lineTo(-w * 0.9, y0);
-    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.007, bevelSegments: 4, curveSegments: 24 });
-    geo.translate(0, 0, -0.006);
-    // UVs: u across the blade width, v from the guard (0) to the tip (1)
-    const half = Math.max(w * 0.9, tipW) + 0.007;
-    const pos = geo.attributes.position, uv = geo.attributes.uv;
-    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (2 * half) + 0.5, (pos.getY(i) - y0) / bladeLen);
+    // A real blade: gently tapering, ending in a sharp point, with a raised centre ridge and
+    // bright honed edge bevels. The centre band carries the sword's colour/finish and emblem.
     const kind = bladeIsMetal ? 'metal' : 'wood';
-    const tex = bladeTexture(colorOf(L.blade), kind, L.emblem || null, L.guardC && isMetal(L.guardC) ? colorOf(L.guardC) : '#d2a84f');
-    const bm = bladeIsMetal
-      ? new THREE.MeshStandardMaterial({ map: tex, color: '#b9b4aa', roughness: 0.32, metalness: 0.75, bumpMap: noiseBump(), bumpScale: 0.3 })
-      : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.0, bumpMap: woodBump(9), bumpScale: 1.4 });
-    g.add(mesh(geo, [bm, bladeIsMetal ? metal(L.blade) : wood(shade(colorOf(L.blade), -0.08), 9)]));
+    const base = colorOf(L.blade);
+    const tex = bladeTexture(base, kind, L.emblem || null, L.guardC && isMetal(L.guardC) ? colorOf(L.guardC) : '#d2a84f');
+    const bandMat = bladeIsMetal
+      ? new THREE.MeshStandardMaterial({ map: tex, color: '#c4bfb5', roughness: 0.3, metalness: 0.78, bumpMap: noiseBump(), bumpScale: 0.25 })
+      : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.18, bumpMap: woodBump(9), bumpScale: 0.8 });
+    // honed edges: polished steel, warmed by the blade's own colour (a lighter take on bronze/copper/gold)
+    const edgeCol = bladeIsMetal ? new THREE.Color(shade(base, 0.38)) : new THREE.Color('#f1f3f5').lerp(new THREE.Color(base), 0.12);
+    const edgeMat = new THREE.MeshStandardMaterial({ color: edgeCol, roughness: 0.2, metalness: bladeIsMetal ? 0.7 : 0.5, envMapIntensity: 1.6 });
+    g.add(mesh(sharpBladeGeometry({ y0, len: bladeLen + 0.03, w: w * 0.92, wide: !!L.wide }), [bandMat, edgeMat]));
     if (L.stripe) g.add(mesh(new THREE.BoxGeometry(0.008, bladeLen - 0.1, 0.03), metal(L.stripe), V(0, y0 + bladeLen / 2 - 0.02, 0)));
     if (L.dots) for (const k of [0, 1, 2]) for (const f of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.008, 10, 8), metal('gold'), V(0, y0 + 0.15 + k * 0.07, f * 0.013), null, V(1, 1, 0.5)));
     if (L.gem) for (const f of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.013, 12, 10), gemMat(L.gem), V(0, y0 + 0.02, f * 0.018), null, V(1, 1.2, 0.6)));
