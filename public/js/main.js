@@ -373,11 +373,55 @@ function lockBadge(kind, id) {
   return h('span.lock', { class: S.coins >= p ? 'afford' : '' }, '🔒', ` ${p}`);
 }
 
+// ---- item pictures: rendered from the actual 3D assets, one per frame so the UI never stalls
+const thumbWaiting = new Map(); // itemId -> Set of <img> waiting for it
+let thumbWarm = [];             // remaining items to pre-render in the background
+let thumbTimer = 0;
+function thumbImg(id) {
+  const img = h('img', { alt: '', draggable: 'false' });
+  if (stage.hasThumb(id)) img.src = stage.thumb(id);
+  else {
+    img.classList.add('pending');
+    if (!thumbWaiting.has(id)) thumbWaiting.set(id, new Set());
+    thumbWaiting.get(id).add(img);
+    pumpThumbs();
+  }
+  return img;
+}
+function pumpThumbs() {
+  if (thumbTimer) return;
+  const next = () => {
+    thumbTimer = 0;
+    // pictures someone is looking at first, then quiet background warm-up
+    let id = null;
+    for (const [k, imgs] of thumbWaiting) {
+      for (const im of imgs) if (!im.isConnected) imgs.delete(im);
+      if (!imgs.size) { thumbWaiting.delete(k); continue; }
+      id = k; break;
+    }
+    const visible = id != null;
+    if (!visible) { while (thumbWarm.length && stage.hasThumb(thumbWarm[0])) thumbWarm.shift(); id = thumbWarm.shift() ?? null; }
+    if (id == null) return;
+    const url = stage.thumb(id);
+    for (const im of thumbWaiting.get(id) || []) { im.src = url; im.classList.remove('pending'); }
+    thumbWaiting.delete(id);
+    thumbTimer = visible ? requestAnimationFrame(next) : setTimeout(() => requestAnimationFrame(next), 120);
+  };
+  thumbTimer = requestAnimationFrame(next);
+}
+function warmThumbs() {
+  if (thumbWarm.length || warmThumbs.done) return;
+  warmThumbs.done = true;
+  const order = ['tunic', ...ARMOR_SLOTS, 'outer', 'head', 'acc'];
+  const body = S.outfit?.body;
+  thumbWarm = order.flatMap((c) => ITEMS.filter((i) => i.cat === c && fitsBody(i, body)).map((i) => i.id));
+  pumpThumbs();
+}
+
 function itemCard(it, on, onPick) {
   const unlocked = isUnlocked('item', it.id);
-  const src = it.icon || stage.thumb(it.id);
   return h('button.item', { class: `${on ? 'on' : ''} ${unlocked ? '' : 'locked'}`, on: { click: () => onPick(it, unlocked) } },
-    h('img', { src, alt: '', loading: 'lazy', draggable: 'false' }),
+    thumbImg(it.id),
     it.bonus ? h('span.bonus-tag', 'BONUS') : null,
     lockBadge('item', it.id),
     h('span.nm', it.name));
@@ -387,6 +431,7 @@ const sortItems = (list) => list.slice().sort((a, b) => (a.price - b.price) || a
 function renderPanel() {
   const P = $('#panel');
   if (!S.outfit) { P.replaceChildren(); return; }
+  warmThumbs();
   const o = S.outfit;
   const cat = S.cat;
   const kids = [];

@@ -59,8 +59,8 @@ export const BODIES = [
 ];
 
 // ---- Items -------------------------------------------------------------
-// price 0 = free default. icon: path under /img/items or null (rendered from 3D at runtime).
-const I = (id, cat, name, price, look, extra = {}) => ({ id, cat, name, price, look, icon: extra.noIcon ? null : `/img/items/${id}.webp`, ...extra });
+// price 0 = free default. The item picker shows a picture rendered from the item's own 3D model.
+const I = (id, cat, name, price, look, extra = {}) => ({ id, cat, name, price, look, ...extra });
 
 export const ITEMS = [
   // TUNICS (base clothes)
@@ -76,9 +76,9 @@ export const ITEMS = [
   I('tunic-v6', 'tunic', 'Linen & Blue Trim', 30, { kind: 'tunic', color: '#e6dcc6', trim: '#6f86b0', len: 'knee', under: '#ece4d2', sleeve: 'short' }, { body: 'boy' }),
   I('tunic-g5', 'tunic', 'Pomegranate Gown', 30, { kind: 'dress', color: '#a2412f', hem: 'geo', trim: '#d1a447', len: 'ankle', sleeve: 'elbow' }, { body: 'girl' }),
   I('tunic-g6', 'tunic', 'Pearl & Honey Layers', 35, { kind: 'dress', color: '#efe5d3', layer: '#dbbd85', trim: '#c9a24a', len: 'ankle', sleeve: 'elbow', hem: 'leaf' }, { body: 'girl' }),
-  I('tunic-x1', 'tunic', 'Galilee Fisher Tunic', 25, { kind: 'tunic', color: '#4f86a6', trim: '#f0ead8', len: 'knee', under: '#e9e1cd', sleeve: 'short', stripes: '#f0ead8' }, { noIcon: true, body: 'boy' }),
-  I('tunic-x2', 'tunic', 'Shepherd Stripes', 25, { kind: 'tunic', color: '#a98a62', trim: '#5f4630', len: 'knee', under: '#e9e1cd', sleeve: 'short', stripes: '#5f4630' }, { noIcon: true, body: 'boy' }),
-  I('tunic-x3', 'tunic', 'Lydia\'s Purple', 35, { kind: 'dress', color: '#6a3f86', trim: '#d6ae52', len: 'ankle', sleeve: 'elbow', hem: 'geo' }, { noIcon: true, body: 'girl' }),
+  I('tunic-x1', 'tunic', 'Galilee Fisher Tunic', 25, { kind: 'tunic', color: '#4f86a6', trim: '#f0ead8', len: 'knee', under: '#e9e1cd', sleeve: 'short', stripes: '#f0ead8' }, { body: 'boy' }),
+  I('tunic-x2', 'tunic', 'Shepherd Stripes', 25, { kind: 'tunic', color: '#a98a62', trim: '#5f4630', len: 'knee', under: '#e9e1cd', sleeve: 'short', stripes: '#5f4630' }, { body: 'boy' }),
+  I('tunic-x3', 'tunic', 'Lydia\'s Purple', 35, { kind: 'dress', color: '#6a3f86', trim: '#d6ae52', len: 'ankle', sleeve: 'elbow', hem: 'geo' }, { body: 'girl' }),
 
   // BELT OF TRUTH
   I('belt-v1', 'belt', 'Flax Knot Sash', 0, { style: 'sash', color: '#ddd0b3', knot: true, tails: true }),
@@ -93,7 +93,7 @@ export const ITEMS = [
   I('belt-v6', 'belt', 'Linen Double Wrap', 30, { style: 'double', color: '#e9dfca', edge: '#c9a24a', buckle: 'round', metal: 'brass' }),
   I('belt-g5', 'belt', 'Pomegranate Seed Belt', 30, { style: 'strap', color: '#9b2c2c', plates: 3, tassel: '#b8332b', metal: 'bronze' }),
   I('belt-g6', 'belt', 'Pearl Golden Loops', 35, { style: 'double', color: '#f0e8da', edge: '#d4a95a', buckle: 'loops', metal: 'gold' }),
-  I('belt-x1', 'belt', 'Golden Cord of Truth', 35, { style: 'cord', color: '#d4a640', buckle: 'round', metal: 'gold' }, { noIcon: true }),
+  I('belt-x1', 'belt', 'Golden Cord of Truth', 35, { style: 'cord', color: '#d4a640', buckle: 'round', metal: 'gold' }),
 
   // BREASTPLATE OF RIGHTEOUSNESS
   I('breastplate-v1', 'breastplate', 'Quilted Flax Vest', 0, { style: 'quilt', quilt: 'grid', color: '#dccaa6', piping: '#cdb68c', straps: '#d2bf98' }),
@@ -108,7 +108,7 @@ export const ITEMS = [
   I('breastplate-v6', 'breastplate', 'Sun Bronze Cuirass', 30, { style: 'cuirass', metal: 'bronze', emblem: 'sun', seams: true }),
   I('breastplate-g5', 'breastplate', 'Pomegranate Cuirass', 30, { style: 'leather', color: '#a22d27', sideMetal: 'copper', emblem: 'pomseed', emblemC: '#7a1a17', emboss: true, straps: '#8f2623', rivets: 'copper' }),
   I('breastplate-g6', 'breastplate', 'Pearl Lotus Shell', 35, { style: 'layers', color: '#efe7d8', yoke: true }),
-  I('breastplate-x1', 'breastplate', 'Dove of Peace Plate', 35, { style: 'cuirass', metal: 'pewter', emblem: 'dove', seams: true }, { noIcon: true }),
+  I('breastplate-x1', 'breastplate', 'Dove of Peace Plate', 35, { style: 'cuirass', metal: 'pewter', emblem: 'dove', seams: true }),
 
   // SHOES OF THE GOSPEL OF PEACE
   I('shoes-v1', 'shoes', 'Tan Two-Band Sandals', 0, { color: '#c49a6c', bands: [0.35, 0.7], ankle: true }, { body: 'boy' }),
@@ -123,7 +123,7 @@ export const ITEMS = [
   I('shoes-v6', 'shoes', 'Honey Dress Sandals', 30, { color: '#e6dcc6', color2: '#c9954f', bands: [0.4, 0.7], ankle: true, accent: 'brass' }, { body: 'boy' }),
   I('shoes-g5', 'shoes', 'Pomegranate Slings', 30, { color: '#9b2c2c', bands: [0.55, 0.78], heel: true, accent: 'bronze' }, { body: 'girl' }),
   I('shoes-g6', 'shoes', 'Pearl Gold-Thread Sandals', 35, { color: '#efe7d8', bands: [0.72], cross: true, high: 2, tie: '#d4a95a', accent: 'gold' }, { body: 'girl' }),
-  I('shoes-x1', 'shoes', 'Sunrise Messenger Sandals', 35, { color: '#e08a3c', color2: '#f3c14d', bands: [0.35, 0.6, 0.8], ankle: true, high: 1, accent: 'gold' }, { noIcon: true, body: 'boy' }),
+  I('shoes-x1', 'shoes', 'Sunrise Messenger Sandals', 35, { color: '#e08a3c', color2: '#f3c14d', bands: [0.35, 0.6, 0.8], ankle: true, high: 1, accent: 'gold' }, { body: 'boy' }),
 
   // SHIELD OF FAITH
   I('shield-v1', 'shield', 'Rawhide Round Shield', 0, { shape: 'circle', face: '#d6c099', rim: '#9c6a3c', grain: 'leather', deco: ['lacing'] }),
@@ -138,7 +138,7 @@ export const ITEMS = [
   I('shield-v6', 'shield', 'Radiant Sun Shield', 30, { shape: 'squircle', face: '#efe3c8', rim: 'bronze', emblem: 'wavysun', emblemC: '#c88a44', emblemScale: 0.4, boss: 'bronze', deco: ['sideBands'], band: '#d9a441', grain: 'painted' }),
   I('shield-g5', 'shield', 'Pomegranate Shield', 30, { shape: 'roundsquare', face: '#a52a26', rim: 'copper', emblem: 'pomseed', emblemC: '#d8b24c', emblemScale: 0.39, deco: ['corners'], grain: 'linen' }),
   I('shield-g6', 'shield', 'Ivory Lotus Shield', 35, { shape: 'egg', face: '#efe7d4', rim: 'gold', emblem: 'lotusline', emblemC: '#c9a24a', emblemScale: 0.4, deco: ['sprigsTB'], grain: 'linen' }),
-  I('shield-x1', 'shield', 'Ichthys Shield', 35, { shape: 'circle', face: '#e9dfc4', rim: '#3b6aa0', emblem: 'fish', emblemC: '#2f5d93', grain: 'painted', deco: ['innerLine'] }, { noIcon: true }),
+  I('shield-x1', 'shield', 'Ichthys Shield', 35, { shape: 'circle', face: '#e9dfc4', rim: '#3b6aa0', emblem: 'fish', emblemC: '#2f5d93', grain: 'painted', deco: ['innerLine'] }),
 
   // HELMET OF SALVATION
   I('helmet-v1', 'helmet', 'Leather Cap', 0, { dome: '#a87a4b', liner: '#e2d6bb', neck: true, stitch: true }),
@@ -153,7 +153,7 @@ export const ITEMS = [
   I('helmet-v6', 'helmet', 'Sun Crest Helm', 30, { metal: 'gold', liner: '#e8dfcc', crest: '#efe3c6', emblem: 'sun', cheeks: true }),
   I('helmet-g5', 'helmet', 'Pomegranate Helm', 30, { metal: 'copper', liner: '#8c4a2b', ridge: true, emblem: 'pomegranate' }),
   I('helmet-g6', 'helmet', 'Golden Lotus Helm', 35, { metal: 'gold', liner: '#e8dfcc', emblem: 'lotus', cheeks: true, browPlate: true }),
-  I('helmet-x1', 'helmet', 'Morning Star Helm', 35, { metal: 'pewter', liner: '#3b6aa0', crest: '#3b6aa0', emblem: 'star', cheeks: true }, { noIcon: true }),
+  I('helmet-x1', 'helmet', 'Morning Star Helm', 35, { metal: 'pewter', liner: '#3b6aa0', crest: '#3b6aa0', emblem: 'star', cheeks: true }),
 
   // SWORD OF THE SPIRIT (blunt, symbolic props)
   I('sword-v1', 'sword', 'Cedar Stage Sword', 0, { blade: '#e0c79a', grip: '#b98a56', guard: 'curve', guardC: '#b98a56', pommel: 'wood' }),
@@ -168,7 +168,7 @@ export const ITEMS = [
   I('sword-v6', 'sword', 'Ivory Scroll Sword', 30, { blade: '#f1e8d6', grip: '#e6dcc6', guard: 'scroll', guardC: 'gold', emblem: 'sun' }),
   I('sword-g5', 'sword', 'Pomegranate Sword', 30, { blade: '#9b2c2c', grip: '#6b2a22', guard: 'bar', guardC: 'copper', pommel: 'copper', dots: true }),
   I('sword-g6', 'sword', 'Pearl Lotus Sword', 35, { blade: '#f3ece0', grip: '#d4a95a', guard: 'scroll', guardC: 'gold', emblem: 'lotus' }),
-  I('sword-x1', 'sword', 'Scroll of the Word', 35, { scroll: true, blade: '#f0e4c6', grip: '#7a4e2c', guard: 'bar', guardC: 'gold' }, { noIcon: true }),
+  I('sword-x1', 'sword', 'Scroll of the Word', 35, { scroll: true, blade: '#f0e4c6', grip: '#7a4e2c', guard: 'bar', guardC: 'gold' }),
 
   // BONUS: robes & mantles (outer layer)
   I('outer-joseph', 'outer', 'Joseph\'s Colourful Robe', 60, { kind: 'robe', open: true, stripes: ['#a33b2c', '#d39a3a', '#4f5f95', '#8a9a6b', '#6e4a7a', '#e8dcc4'], len: 'ankle', sleeves: 'long' }, { bonus: true }),
@@ -176,13 +176,13 @@ export const ITEMS = [
   I('outer-john', 'outer', 'Camel-Hair Tunic (John)', 45, { kind: 'rough', color: '#a88c68', belt: '#3a2418', len: 'calf', sleeves: 'elbow' }, { bonus: true }),
   I('outer-ephod', 'outer', 'High Priest\'s Ephod', 60, { kind: 'ephod', stripes: ['#2c4a9a', '#6a2f7a', '#b02a2a', '#d4a640', '#efe6d2'] }, { bonus: true }),
   I('outer-priestrobe', 'outer', 'Blue Robe with Bells', 70, { kind: 'robe', color: '#2b4fa8', len: 'ankle', sleeves: 'elbow', bells: true }, { bonus: true }),
-  I('outer-lydia', 'outer', 'Lydia\'s Purple Shawl', 40, { kind: 'shawl', color: '#6a3f86', trim: '#d6ae52' }, { bonus: true, noIcon: true }),
-  I('outer-fleece', 'outer', 'Shepherd\'s Fleece', 40, { kind: 'fleece', color: '#f1ece0' }, { bonus: true, noIcon: true }),
+  I('outer-lydia', 'outer', 'Lydia\'s Purple Shawl', 40, { kind: 'shawl', color: '#6a3f86', trim: '#d6ae52' }, { bonus: true }),
+  I('outer-fleece', 'outer', 'Shepherd\'s Fleece', 40, { kind: 'fleece', color: '#f1ece0' }, { bonus: true }),
 
   // BONUS: headwear (crown sits on top; turban/headscarf replace the helmet)
   I('head-crown', 'head', 'Esther\'s Crown', 60, { kind: 'crown' }, { bonus: true }),
   I('head-turban', 'head', 'Priest\'s Turban', 55, { kind: 'turban', replacesHelmet: true }, { bonus: true }),
-  I('head-scarf', 'head', 'Shepherd\'s Headscarf', 35, { kind: 'scarf', color: '#e9e1cf', stripe: '#7a3b2c', replacesHelmet: true }, { bonus: true, noIcon: true }),
+  I('head-scarf', 'head', 'Shepherd\'s Headscarf', 35, { kind: 'scarf', color: '#e9e1cf', stripe: '#7a3b2c', replacesHelmet: true }, { bonus: true }),
 
   // BONUS: treasures (accessories, one per placement)
   I('acc-breastpiece', 'acc', 'Breastpiece of 12 Stones', 80, { kind: 'breastpiece', place: 'chest' }, { bonus: true }),
@@ -191,10 +191,10 @@ export const ITEMS = [
   I('acc-staff', 'acc', 'Moses\' Staff', 40, { kind: 'staff', place: 'back' }, { bonus: true }),
   I('acc-pouch', 'acc', 'David\'s Shepherd Pouch', 30, { kind: 'pouch', place: 'hipR' }, { bonus: true }),
   I('acc-casket', 'acc', 'Magi Gift Casket', 50, { kind: 'casket', place: 'hipL' }, { bonus: true }),
-  I('acc-lyre', 'acc', 'David\'s Lyre', 45, { kind: 'lyre', place: 'back' }, { bonus: true, noIcon: true }),
-  I('acc-lamp', 'acc', 'Oil Lamp of the Wise', 35, { kind: 'lamp', place: 'hipL' }, { bonus: true, noIcon: true }),
-  I('acc-dove', 'acc', 'Dove of Peace', 40, { kind: 'dove', place: 'shoulder' }, { bonus: true, noIcon: true }),
-  I('acc-tambourine', 'acc', 'Miriam\'s Tambourine', 35, { kind: 'tambourine', place: 'hipL' }, { bonus: true, noIcon: true }),
+  I('acc-lyre', 'acc', 'David\'s Lyre', 45, { kind: 'lyre', place: 'back' }, { bonus: true }),
+  I('acc-lamp', 'acc', 'Oil Lamp of the Wise', 35, { kind: 'lamp', place: 'hipL' }, { bonus: true }),
+  I('acc-dove', 'acc', 'Dove of Peace', 40, { kind: 'dove', place: 'shoulder' }, { bonus: true }),
+  I('acc-tambourine', 'acc', 'Miriam\'s Tambourine', 35, { kind: 'tambourine', place: 'hipL' }, { bonus: true }),
 ];
 
 // Tunics and shoes are split by body: item.body is 'boy' or 'girl'. Everything else fits both.

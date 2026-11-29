@@ -96,7 +96,6 @@ server.js                 Express + Socket.io game server (rooms, phases, shop, 
 render.yaml               Render blueprint
 public/
   index.html, css/        App shell and styles (portrait-first, safe-area aware)
-  img/items/              Wardrobe icons cropped from the reference sheets
   questions-default.csv   Built-in Armor of God question bank
   js/
     catalog.js            Items, prices, poses, outfit validation (shared with the server)
@@ -114,4 +113,4 @@ public/
     ui.js                 DOM helpers and synthesised sound effects
 ```
 
-All 3D models are built in code; there are no model files to load. Materials use generated textures: linen weave, leather grain, wood grain, hammered metal, braided rope, skin, hair strands and curls, a natural hairline, and iris detail. Characters blink, and sandal straps are shaped to the foot. The wardrobe follows the three reference packs (6 masculine and 6 feminine designs per armor category, plus the biblical bonus wardrobe). Extra designs added for variety include Galilee Fisher and Shepherd tunics, Lydia's purple gown and shawl, a golden cord belt, a Dove of Peace breastplate, Sunrise sandals, an Ichthys shield, a Morning Star helmet, a Scroll of the Word sword, a shepherd's fleece and headscarf, David's lyre, an oil lamp, a dove and Miriam's tambourine. There are also 17 hair styles, 8 skin tones, 7 hair colours, 6 eye colours, 4 walks and 12 poses (up to 5 per runway turn).
+All 3D models are built in code; there are no model files to load. The wardrobe picker shows each item as a picture rendered from its own 3D model, so what you tap is exactly what your character wears. Materials use generated textures: linen weave, leather grain, wood grain, hammered metal, braided rope, skin, hair strands and curls, a natural hairline, and iris detail. Characters blink, and sandal straps are shaped to the foot. The wardrobe follows the three reference packs (6 masculine and 6 feminine designs per armor category, plus the biblical bonus wardrobe). Extra designs added for variety include Galilee Fisher and Shepherd tunics, Lydia's purple gown and shawl, a golden cord belt, a Dove of Peace breastplate, Sunrise sandals, an Ichthys shield, a Morning Star helmet, a Scroll of the Word sword, a shepherd's fleece and headscarf, David's lyre, an oil lamp, a dove and Miriam's tambourine. There are also 17 hair styles, 8 skin tones, 7 hair colours, 6 eye colours, 4 walks and 12 poses (up to 5 per runway turn).

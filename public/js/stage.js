@@ -74,7 +74,8 @@ export class Stage {
     return Math.max(dh, dw);
   }
 
-  // ------- thumbnails for items without reference art
+  // ------- item thumbnails rendered from the real 3D assets (cached data URLs)
+  hasThumb(itemId) { return !!this.thumbs?.has(itemId); }
   thumb(itemId, size = 192) {
     this.thumbs ||= new Map();
     if (this.thumbs.has(itemId)) return this.thumbs.get(itemId);
@@ -97,18 +98,22 @@ export class Stage {
     if (item.cat === 'acc') o.acc = [itemId];
     else if (item.cat !== 'tunic') o[item.cat] = itemId;
     const c = new Character(o);
+    const legs = new Set([c.j.footL, c.j.footR, c.j.shinL, c.j.shinR]);
     if (!showBody) {
-      for (const m of c.bodyMeshes) m.visible = false;
+      // shoes are shown on bare feet and shins so ankle straps don't float in the air
+      for (const m of c.bodyMeshes) m.visible = item.cat === 'shoes' && legs.has(m.parent);
       for (const m of c.hairParts) m.visible = false;
-      if (!o.tunic) { /* nothing */ }
     }
+    const bodySet = new Set(c.bodyMeshes);
     c.applyPose({ uArmL: [0, 0, 0.25], uArmR: [0, 0, -0.25], fArmL: [-0.2, 0, 0], fArmR: [-0.2, 0, 0] });
     this.thumbScene.add(c.root);
     c.root.updateMatrixWorld(true);
     const box = new THREE.Box3();
-    c.root.traverse((m) => { if (m.isMesh && m.visible && isVisibleChain(m)) box.expandByObject(m); });
+    // frame on the item itself (for shoes the legs may run out of the top of the picture)
+    c.root.traverse((m) => { if (m.isMesh && m.visible && isVisibleChain(m) && (showBody || !bodySet.has(m))) box.expandByObject(m); });
     const ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-    const rad = Math.max(sz.x, sz.y, sz.z) * (showBody ? 0.5 : 0.62);
+    const pad = showBody ? 0.5 : item.cat === 'sword' ? 0.5 : item.cat === 'shoes' ? 0.66 : 0.62;
+    const rad = Math.max(sz.x, sz.y, sz.z) * pad;
     const cam = this.thumbCam;
     const dir = new THREE.Vector3(item.cat === 'shield' ? 0.9 : 0.35, 0.25, 1).normalize();
     cam.position.copy(ctr).addScaledVector(dir, rad / Math.tan(THREE.MathUtils.degToRad(15)));
