@@ -164,7 +164,8 @@ function joinGame(code, name, body, opts = {}) {
     saveSeat(res.code, { clientId: id, name: myName, body });
     LS.set('tys_name', myName.replace(/ \d+$/, ''));
     history.replaceState(null, '', `/?join=${res.code}`);
-    S.myVotes = SS.get(`tys_votes:${res.code}:${res.state.round}`, {}) || {};
+    S.voteKey = `tys_votes:${res.code}:${res.state.round}`;
+    S.myVotes = SS.get(S.voteKey, {}) || {};
     // after a dropout keep anything changed while offline and send it up again
     const keepLocal = reconnect && S.outfit && res.me.round === S.outfitRound;
     onMe(res.me, !keepLocal);
@@ -279,6 +280,9 @@ function onState(st) {
   const prevPhase = S.room?.phase;
   S.room = st;
   S.offset = st.serverNow - Date.now();
+  // each round starts with fresh votes (a team that presents again must be votable again)
+  const voteKey = `tys_votes:${st.code}:${st.round}`;
+  if (S.voteKey !== voteKey) { S.voteKey = voteKey; S.myVotes = SS.get(voteKey, {}) || {}; }
   if (S.role === 'host') { host.onState(st, prevPhase); routeShow(st, prevPhase); return; }
   if (S.role !== 'player') return;
   // new round → server reset the wardrobe
@@ -691,6 +695,7 @@ function tickShow() {
   const isHost = S.role === 'host';
   $('#host-runway').classList.toggle('hidden', !isHost || st.phase !== 'runway');
   if (st.phase !== 'runway' || !st.runway) {
+    lastEntryId = null; // the next runway (e.g. another round) must rebuild the vote panel even for the same team
     $('#speech').classList.add('hidden'); $('#namecard').classList.add('hidden'); $('#vote').classList.add('hidden');
     $('#intro')?.remove();
     if (st.phase === 'results') placePodiumLabels();
@@ -708,8 +713,9 @@ function tickShow() {
   $('#show-progress').textContent = `${rw.paused ? '⏸ ' : ''}On the runway ${rw.index + 1}/${rw.count}`;
   $('#show-title').textContent = 'Take Your Stand';
 
-  if (entry.id !== lastEntryId) {
-    lastEntryId = entry.id; bubbleShown = false;
+  const entryKey = `${st.round}:${rw.index}:${entry.id}`;
+  if (entryKey !== lastEntryId) {
+    lastEntryId = entryKey; bubbleShown = false;
     const has = (s) => entry.outfit[s] && !(s === 'helmet' && entry.outfit.head && ITEM_MAP[entry.outfit.head]?.look.replacesHelmet);
     $('#namecard').replaceChildren(
       h('div.nm', entry.name),
@@ -770,7 +776,7 @@ function renderVote(entry) {
       socket.emit('vote', { presenterId: entry.id, stars: n }, (r) => {
         if (!r?.ok) return toast('Voting for this one is closed.');
         S.myVotes[entry.id] = n; sfx.star();
-        SS.set(`tys_votes:${S.code}:${S.room?.round}`, S.myVotes);
+        SS.set(S.voteKey || `tys_votes:${S.code}:${S.room?.round}`, S.myVotes);
         stars.forEach((s, i) => s.classList.toggle('on', i < n));
         thanks.textContent = savedText(n);
       });
