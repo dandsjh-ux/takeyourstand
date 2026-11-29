@@ -448,9 +448,14 @@ export function drawEmblem(g, type, color) {
       break;
     }
     case 'fish': {
-      g.lineWidth = 0.1;
-      g.beginPath(); g.moveTo(-0.7, -0.3); g.quadraticCurveTo(0.05, -0.75, 0.62, 0.22); g.stroke();
-      g.beginPath(); g.moveTo(-0.7, 0.3); g.quadraticCurveTo(0.05, 0.75, 0.62, -0.22); g.stroke();
+      // the ichthys: two arcs meet at the nose and cross near the back to form the tail
+      g.save();
+      g.lineWidth = 0.11; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(0.72, 0.34); g.quadraticCurveTo(0.0, -0.86, -0.74, 0.0); // top arc: tail → nose
+      g.quadraticCurveTo(0.0, 0.86, 0.72, -0.34);                     // bottom arc: nose → tail
+      g.stroke();
+      g.restore();
       break;
     }
     case 'dove': {

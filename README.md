@@ -65,7 +65,7 @@ True or false: we should pray on all occasions.,True,False,,,A,,Ephesians 6:18
 - 2–6 options per question. The answer order is shuffled each time a question is asked, except two-option questions such as True/False.
 - **Blooket exports** (`Question Text, Answer 1–4, Correct Answer(s)`) and **"Question, Correct Answer, Incorrect Answer 1–3"** sheets are recognised automatically.
 
-The built-in question set is in [`public/questions-default.csv`](public/questions-default.csv).
+The built-in question set (46 questions) is in [`public/questions-default.csv`](public/questions-default.csv). It covers the Armor of God in Ephesians 6:10–18, other armor in the Bible (David, Saul and Goliath, Jonathan, Nehemiah, Isaiah 59, 1 Thessalonians 5, Romans 13, Hebrews 4) and stories of God protecting his people (Psalms, Proverbs, Daniel, the fiery furnace, Elisha, the Red Sea, Noah).
 
 ## Run it locally
 
