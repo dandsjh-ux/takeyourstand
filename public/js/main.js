@@ -404,7 +404,12 @@ function pumpThumbs() {
       id = k; break;
     }
     const visible = id != null;
-    if (!visible) { while (thumbWarm.length && stage.hasThumb(thumbWarm[0])) thumbWarm.shift(); id = thumbWarm.shift() ?? null; }
+    if (!visible) {
+      // background warm-up only while the dressing room is on screen (never steal frames from the runway)
+      if (S.lastScreen !== 'play') { if (thumbWarm.length) thumbTimer = setTimeout(() => { thumbTimer = 0; pumpThumbs(); }, 1500); return; }
+      while (thumbWarm.length && stage.hasThumb(thumbWarm[0])) thumbWarm.shift();
+      id = thumbWarm.shift() ?? null;
+    }
     if (id == null) return;
     const url = stage.thumb(id);
     for (const im of thumbWaiting.get(id) || []) { im.src = url; im.classList.remove('pending'); }
